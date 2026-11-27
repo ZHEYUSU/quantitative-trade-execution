@@ -1,77 +1,69 @@
-# Algorithmic Trading Data Analysis Exercise
 
+# Algorithmic Trading Data Analysis Exercise
 
 ## Parent-Order Performance Analysis
 
-### Calculate Parent-Order Data
+### Analysis Objectives
 
-1. Calculate parent-order profit, analyze the distribution of parent-order performance(bp), analyze which factors are related to profit, what characteristics do parent orders with performance below -50bp have?
+1. Calculate parent-order profits, examine the distribution of parent-order performance (in basis points), identify factors associated with execution performance, and investigate the characteristics of parent orders with performance below −50 bps.
 
-2. Bucket analysis: Group parent orders by time period, price range, market capitalization range, executed share volume range and other dimensions, examine performance and other metrics across different dimensions, and see what you find; (There are many ways to assign labels, and 2 examples are provided in utils.py)
+2. Conduct bucket analysis by grouping parent orders across different dimensions, including time period, price range, market capitalization, and executed share volume. Compare execution performance and other metrics across these groups. Two examples of bucket labeling are provided in `utils.py`.
 
-3. Consider how to create additional metrics from the existing dataset for performance attribution.
+3. Construct additional metrics from the existing dataset to support performance attribution.
 
 ## Data Table Descriptions
 
-### quote(Parent orders)
+### `quote` (Parent Orders)
 
-task_id: Task ID(anonymized because it contains client information)
+| Variable | Description |
+| :--- | :--- |
+| `task_id` | Task ID (anonymized to protect client information) |
+| `trader_type` | Execution strategy type (TWAP/VWAP) |
+| `symbol` | Stock code |
+| `side` | Planned trade direction (+1: Buy, −1: Sell) |
+| `calcStartTime` | Planned trade start time |
+| `calcEndTime` | Planned trade end time |
+| `cfgVolume` | Configured volume |
+| `dealVolume` | Executed volume |
+| `dealValue` | Executed value |
+| `pre_close` | Previous day's closing price |
+| `executed_num` | Number of fully filled orders |
+| `canceled_num` | Number of fully canceled orders |
+| `partiallyCanceled_num` | Number of partially canceled orders |
 
-trader_type: Strategy type(TWAP/Vwap)
+### `minute_kline` (Minute-Level Market Data)
 
-symbol: Stock code
+| Variable | Description |
+| :--- | :--- |
+| `time` | Minute-bar ending timestamp |
+| `code` | Stock code |
+| `open` | Opening price |
+| `close` | Closing price |
+| `high` | Highest price |
+| `low` | Lowest price |
+| `volume` | Trading volume |
+| `money` | Market turnover |
+| `avg` | Average traded price |
+| `pre_close` | Previous minute's closing price |
+| `high_limit` | Upper price limit |
+| `low_limit` | Lower price limit |
 
-side: Planned trade direction (1:Buy, -1:Sell)
+**Note:** The timestamp `2025-07-03 09:31:00` represents the minute bar covering 09:30:00 to 09:31:00.
 
-calcStartTime: Start time
+## Additional Metrics for Performance Attribution
 
-calcEndTime: End time
+Additional metrics can be constructed from the existing market data.
 
-cfgVolume: Configured volume
+### Market Volatility (Price Range Proxy)
 
-dealVolume: Executed volume
+Volatility = (High − Low) / Previous Close
 
-dealValue: Executed value
+### Price Change Rate During the Trading Period
 
-pre_close: Previous day closing price
+Price Change Rate = (Close − Open) / Previous Close
 
-executed_num: Number of fully filled orders
+### Price Limit Indicator
 
-canceled_num: Number of fully canceled orders
+Limit Hit = (High = Upper Price Limit) OR (Low = Lower Price Limit)
 
-partiallyCanceled_num: Number of partially canceled orders
-
-### minute_kline(Minute-level market data)
-
-time: Minute, note that 2025-07-03 09:31:00 represents the minute bar for 09:30:00 ~ 09:31:00
-
-code: Stock code
-
-open: Opening price
-
-close: Closing price
-
-high: Highest price
-
-low: Lowest price
-
-volume: Trading volume
-
-money: Turnover
-
-avg: Average traded price
-
-pre_close: Previous minute closing price
-
-high_limit: Upper price limit
-
-low_limit: Lower price limit
-
-
-    Additional metrics can be created:
-    
-        - Market volatility((high-low)/pre_close)
-        
-        - Price change rate during the trading period((close-open)/pre_close)
-        
-        - Whether either price limit was hit during the trading period((high==high_limit)|(low==low_limit)) and so on
+This indicator identifies whether the stock reached either its upper or lower price limit during the trading period.
