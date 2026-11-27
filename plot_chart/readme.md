@@ -1,12 +1,30 @@
+
 # Chart Plotting Exercise
-(Recommended tools:
-    - matplotlib(Simple and basic, produces plots directly without interactivity)
-    - ploty_charts(Most commonly used in scientific research)
-    - echarts(Use pyecharts, with better aesthetics and interactivity)
-)
 
+## Recommended Visualization Tools
 
-## Plot turnover curves for all stocks across the entire market(Shanghai/Shenzhen)（per minute）
-## Plot a pie chart of turnover shares and a box plot of turnover distributions for the Shanghai and Shenzhen markets on this day
-## Plot distribution histograms and scatter plots of closing prices/turnover across the entire market(Shanghai/Shenzhen) on this day
-## Plot a candlestick chart for one stock(optional)
+| Library | Description |
+| :--- | :--- |
+| `matplotlib` | Basic plotting library for static visualizations |
+| `plotly` | Interactive visualization library suitable for data exploration and scientific analysis |
+| `pyecharts` | Python interface to Apache ECharts for interactive and customizable visualizations |
+
+## Visualization Objectives
+
+### 1. Intraday Turnover Analysis
+
+Plot minute-by-minute market turnover curves for the Shanghai and Shenzhen stock markets.
+
+### 2. Market Turnover Comparison
+
+- Plot a pie chart showing the proportion of total daily turnover attributable to each market.
+- Plot box plots comparing turnover distributions between the Shanghai and Shenzhen markets.
+
+### 3. Closing Price and Turnover Analysis
+
+- Plot histograms showing the distributions of closing prices and turnover across stocks in both markets.
+- Plot scatter plots to examine the relationship between closing prices and turnover.
+
+### 4. Individual Stock Price Visualization (Optional)
+
+Plot a candlestick chart for a selected stock.
