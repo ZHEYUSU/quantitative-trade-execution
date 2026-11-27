@@ -1,0 +1,32 @@
+{
+  "date": "2025-07-03",
+  "market_rows": 1232640,
+  "market_stocks": 5136,
+  "order_rows": 369325,
+  "order_stocks": 4335,
+  "unique_task_ids": 7861,
+  "valid_orders": 367831,
+  "valid_order_stocks": 4319,
+  "overlapping_quality_flags": {
+    "missing_direction": 1460,
+    "missing_execution": 1394,
+    "zero_execution": 100,
+    "invalid_execution": 100,
+    "missing_stock": 13,
+    "invalid_window": 13,
+    "zero_market_volume": 0
+  },
+  "interval": "(start, end]",
+  "benchmarks": [
+    "twap",
+    "vwap",
+    "window_open",
+    "window_close",
+    "daily_open",
+    "daily_close"
+  ],
+  "input_sha256": {
+    "quote_profit_analysis.csv.gz": "84d6015b4732e48621c3b7b01bd09153a37f7ab569112e8fcdbe64104a132b5a",
+    "minute_kline_20250703.csv.gz": "456a1d77d203e092eaccb0c80832e4569f56dbde6a79d6d2de7bd30fbc355b30"
+  }
+}

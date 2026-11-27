@@ -1,0 +1,52 @@
+{
+  "seed": 42,
+  "split_group": "symbol",
+  "train_orders": 296779,
+  "test_orders": 71052,
+  "train_stocks": 3455,
+  "test_stocks": 864,
+  "inner_cv": "3-fold GroupKFold by symbol",
+  "numeric_features": {
+    "order_only": [
+      "log_price",
+      "log_size",
+      "start_minute",
+      "planned_minutes"
+    ],
+    "post_trade": [
+      "log_price",
+      "log_size",
+      "start_minute",
+      "planned_minutes",
+      "directional_return_bp",
+      "minute_vol_bp",
+      "mean_minute_range_bp",
+      "log_market_volume",
+      "zero_volume_share",
+      "limit_hit",
+      "fill_ratio",
+      "participation_rate",
+      "cancel_ratio",
+      "partial_cancel_ratio",
+      "log_filled_orders"
+    ]
+  },
+  "categorical_features": [
+    "side_label",
+    "trader_type",
+    "board"
+  ],
+  "alpha_grid": [
+    0.1,
+    1,
+    10,
+    100,
+    1000,
+    10000,
+    100000,
+    1000000
+  ],
+  "target": "vwap_bps",
+  "secondary_target": "twap_bps",
+  "inference": "OLS standard errors clustered by symbol; common task/date dependence may remain"
+}
