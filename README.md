@@ -50,7 +50,7 @@ trade-execution-analytics/
     ├── write_report.py             # Automated report generation
     ├── run_analysis.py             # Main analysis pipeline
     ├── utils.py                    # Utility functions
-    └── output/                     # Results, figures, and analytical report
+    └── reports/                     # Results, figures, and analytical report
 ```
 
 All datasets are stored in the shared `data/` directory and compressed using gzip to reduce repository size and avoid redundant storage. The compressed CSV files can be read directly using `pandas` without manual decompression.
