@@ -2,13 +2,17 @@
 
 from pathlib import Path
 from html import escape
+import base64
 import importlib.metadata
 import json
 import platform
 import pandas as pd
 
 folder = Path(__file__).resolve().parent
+# Use local analysis outputs, or a renamed reports folder containing the results.
 output = folder / "output"
+if not output.is_dir():
+    output = folder / "reports"
 meta = json.loads((output / "run_metadata.json").read_text())
 config = json.loads((output / "model_configuration.json").read_text())
 benchmarks = pd.read_csv(output / "benchmark_summary.csv")
@@ -28,13 +32,21 @@ direction = slopes.loc["directional_return_bp"]
 cancel = slopes.loc["cancel_ratio"]
 mae_improvement = 100 * (1 - post["mae_bp"] / base["mae_bp"])
 weighting = "The weighted and equal-order means have opposite signs." if vwap["weighted_bps"] * vwap["mean_bps"] < 0 else "The weighted and equal-order means have the same sign but different magnitudes."
-versions = {name: importlib.metadata.version(name) for name in ["numpy", "pandas", "matplotlib", "scipy", "scikit-learn", "statsmodels"]}
-versions["python"] = platform.python_version()
-(output / "environment.json").write_text(json.dumps(versions, indent=2))
+# Preserve the environment recorded with the existing analysis results.
+if not (output / "environment.json").exists():
+    versions = {name: importlib.metadata.version(name) for name in ["numpy", "pandas", "matplotlib", "scipy", "scikit-learn", "statsmodels"]}
+    versions["python"] = platform.python_version()
+    (output / "environment.json").write_text(json.dumps(versions, indent=2))
 
 
 def table(frame):
     return frame.to_html(index=False, border=0, float_format=lambda value: f"{value:,.3f}", na_rep="—", classes="results")
+
+
+def image_source(filename):
+    # Embed the original PNG bytes so the HTML works without external images.
+    encoded = base64.b64encode((output / filename).read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 
 benchmark_table = benchmarks[["benchmark", "profit_cny", "weighted_bps", "mean_bps", "median_bps", "below_minus50_rate"]].copy()
@@ -101,13 +113,13 @@ Fees, spreads and a causal decomposition of own market impact are unavailable in
 <p>{weighting} For VWAP, the equal-order mean is {vwap['mean_bps']:+.2f} bp, while the value-weighted result is {vwap['weighted_bps']:+.2f} bp.
 The former gives each order equal weight; the latter divides total benchmark-relative profit by total executed value.
 Neither should substitute for the other. Opening/closing benchmarks answer different questions from window averages and include different exposure to market movements.</p>
-<figure><img src="benchmark_comparison.png" alt="Equal-order and value-weighted performance across six benchmarks"></figure>
+<figure><img src="{image_source('benchmark_comparison.png')}" alt="Equal-order and value-weighted performance across six benchmarks"></figure>
 
 <h2>3. Distribution, tails and group comparisons</h2>
 <p>VWAP median performance is {vwap['median_bps']:+.2f} bp. The fifth percentile is {vwap['p05_bps']:+.2f} bp,
 and the mean among orders at or below that percentile is {vwap['worst5_mean_bps']:+.2f} bp.
 The histogram displays the central 99% for readability; all tables, correlations and model fits retain the full evaluable sample.</p>
-<figure><img src="performance_distribution.png" alt="TWAP and VWAP performance distributions with a minus 50 bp threshold"></figure>
+<figure><img src="{image_source('performance_distribution.png')}" alt="TWAP and VWAP performance distributions with a minus 50 bp threshold"></figure>
 <p>For orders starting in 09:30–10:30, the VWAP underperformance rate is {morning['low_vwap_rate']:.2%}, versus
 {afternoon['low_vwap_rate']:.2%} for 14:00–15:00. These are within-group rates, not counts of bad orders.
 Early and late orders differ in duration, size and market conditions, so the difference is descriptive rather than a causal time-of-day effect.</p>
@@ -115,9 +127,9 @@ Early and late orders differ in duration, size and market conditions, so the dif
 <p>Strategy groups are highly unequal in both order count and order size. A strategy's unconditional mean therefore does not identify its causal advantage.
 The bucket outputs also compare price, executed shares, estimated order amount and the supplied board labels.
 Estimated order amount is previous close times planned shares; it is not stock market capitalization.</p>
-<figure><img src="bucket_underperformance.png" alt="Within-group VWAP underperformance rates"></figure>
-<figure><img src="intraday_performance.png" alt="Value-weighted TWAP and VWAP performance by planned start time"></figure>
-<figure><img src="benchmark_agreement.png" alt="Hexbin comparison of individual TWAP and VWAP performance"><figcaption>Identical orders can receive different evaluations under TWAP and VWAP. The diagonal indicates equal benchmark performance.</figcaption></figure>
+<figure><img src="{image_source('bucket_underperformance.png')}" alt="Within-group VWAP underperformance rates"></figure>
+<figure><img src="{image_source('intraday_performance.png')}" alt="Value-weighted TWAP and VWAP performance by planned start time"></figure>
+<figure><img src="{image_source('benchmark_agreement.png')}" alt="Hexbin comparison of individual TWAP and VWAP performance"><figcaption>Identical orders can receive different evaluations under TWAP and VWAP. The diagonal indicates equal benchmark performance.</figcaption></figure>
 
 <h2 id="features">4. Feature construction and econometric design</h2>
 <p>The feature dictionary defines 20 candidates: eight order attributes, seven trading-window measures and five execution measures.
@@ -148,14 +160,14 @@ while RMSE changes from {base['rmse_bp']:.2f} to {post['rmse_bp']:.2f} bp.
 Compare this with the order-only R squared of {order['r2']:.3f}: much of the explainable variation is associated with information observed during or after trading.
 Value-weighted MAE is {post['value_weighted_mae_bp']:.2f} bp versus {base['value_weighted_mae_bp']:.2f} bp for the baseline.
 Improving an equal-order error measure does not guarantee better diagnostics for the largest orders.</p>
-<figure><img src="model_comparison.png" alt="Held-out-stock mean absolute errors for the baseline and regression models"></figure>
+<figure><img src="{image_source('model_comparison.png')}" alt="Held-out-stock mean absolute errors for the baseline and regression models"></figure>
 <p>In the post-trade OLS fit, direction-adjusted window return has a coefficient of {direction['coefficient_bp']:+.2f} bp per standard deviation
 (stock-clustered 95% interval {direction['ci_low']:+.2f} to {direction['ci_high']:+.2f}).
 Its positive association with VWAP-relative performance does not imply that adverse market moves improve execution.
 Window movement and the benchmark share the same realized price path; without fill timestamps, execution timing cannot be separated from benchmark mechanics.
 The cancellation-ratio coefficient is {cancel['coefficient_bp']:+.2f} bp (interval {cancel['ci_low']:+.2f} to {cancel['ci_high']:+.2f}),
 an association that may reflect both market difficulty and execution decisions.</p>
-<figure><img src="ols_coefficients.png" alt="OLS conditional coefficients and clustered confidence intervals"></figure>
+<figure><img src="{image_source('ols_coefficients.png')}" alt="OLS conditional coefficients and clustered confidence intervals"></figure>
 
 <h2>6. Conclusions and limits</h2>
 <p>The analysis demonstrates why benchmark choice, weighting and sample composition should be stated explicitly in execution-quality evaluation.
